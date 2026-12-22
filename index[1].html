@@ -1,0 +1,455 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#087e69">
+<meta name="description" content="Sổ điểm by Minz - ghi điểm và cộng trừ điểm thủ công sau mỗi ván chơi, lưu dữ liệu ngay trên thiết bị.">
+
+<title>Sổ điểm by Minz - Ứng dụng ghi điểm</title>
+<style>
+:root{--green:#079b72;--green2:#10b981;--green-bg:#e7faf3;--red:#e54b4b;--red-bg:#fff0ef;--ink:#142033;--muted:#667085;--line:#e7ebf0;--bg:#f4f7f8;--card:#fff;--shadow:0 7px 22px rgba(17,43,62,.06)}
+*{box-sizing:border-box}html,body{margin:0;min-height:100%;font-family:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif;color:var(--ink);background:var(--bg)}body{padding:0 0 calc(82px + env(safe-area-inset-bottom))}.app{max-width:560px;margin:0 auto;min-height:100vh;background:var(--bg)}
+.topbar{position:sticky;top:0;z-index:5;background:rgba(255,255,255,.95);backdrop-filter:blur(12px);padding:16px 18px 13px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between}.brand{display:flex;align-items:center;gap:10px}.brandmark{width:38px;height:38px;border-radius:13px;background:linear-gradient(145deg,#10b981,#087e69);color:white;display:grid;place-items:center;font-size:20px;box-shadow:0 5px 12px #10b98144}.brand h1{font-size:20px;margin:0;font-weight:800;letter-spacing:-.4px}.subbrand{font-size:11px;color:var(--muted);margin-top:2px}.top-actions{display:flex;gap:8px}.icon-btn{width:38px;height:38px;border:1px solid var(--line);border-radius:12px;background:#fff;font-size:17px;color:#475467}
+.page{display:none;padding:17px 16px 22px}.page.active{display:block}.section-head{display:flex;align-items:center;justify-content:space-between;margin:5px 1px 12px}.section-head h2{margin:0;font-size:17px;letter-spacing:-.2px}.eyebrow{font-size:12px;color:var(--muted)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:15px;box-shadow:var(--shadow);margin-bottom:13px}.hero{background:linear-gradient(130deg,#e0fbef,#f6fffb);border:1px solid #c5f0df;padding:17px;border-radius:18px;margin-bottom:16px}.hero-row{display:flex;justify-content:space-between;align-items:center;gap:12px}.hero-title{font-size:12px;color:#3e7463;font-weight:700}.hero-value{font-size:24px;font-weight:850;letter-spacing:-.7px;margin-top:4px;color:#075e4c}.pill{font-size:11px;border-radius:99px;padding:6px 9px;background:#fff;color:#087e69;border:1px solid #c3eddd;font-weight:700;white-space:nowrap}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.player-card{cursor:pointer;touch-action:manipulation;transition:transform .12s,box-shadow .12s}.player-card:active{transform:scale(.975);box-shadow:0 0 0 2px #10b98155}.player-card{background:#fff;border:1px solid var(--line);border-radius:17px;padding:13px 11px;position:relative;box-shadow:0 3px 10px rgba(17,43,62,.04);min-width:0}.player-card.positive{border-color:#a6e9cf;background:linear-gradient(180deg,#f5fffb,#fff)}.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-size:23px;margin:0 auto 6px;background:#e5f7f0;border:1px solid #a4e8cd}.player-name{text-align:center;font-size:14px;font-weight:750;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.balance{text-align:center;font-size:18px;font-weight:850;margin-top:6px;white-space:nowrap}.positive-text{color:var(--green)}.negative-text{color:var(--red)}.neutral-text{color:#344054}.small-meta{text-align:center;font-size:11px;color:var(--muted);margin-top:5px}.rank{position:absolute;right:9px;top:9px;font-size:10px;border-radius:20px;padding:4px 7px;color:#fff;background:var(--green);font-weight:800}.rank.loss{background:#ef6262}
+.summary-row{display:flex;align-items:center;justify-content:space-between;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0 17px;font-size:13px}.summary-row strong{font-size:15px}.muted{color:var(--muted)}
+.form-label{font-size:13px;font-weight:750;display:block;margin:0 0 8px}.field{width:100%;border:1px solid #dce3ea;background:#fff;border-radius:13px;min-height:46px;padding:0 13px;font-size:15px;color:var(--ink);outline:none}.field:focus{border-color:#46c79a;box-shadow:0 0 0 3px #10b98118}.field-group{margin-bottom:14px}.row{display:flex;gap:9px}.row>*{flex:1;min-width:0}.segmented{display:flex;padding:4px;background:#f0f3f5;border-radius:13px;gap:4px}.segmented button{border:0;background:transparent;border-radius:10px;min-height:39px;color:#475467;font-weight:700;font-size:13px;flex:1}.segmented button.active{background:#fff;color:#087e69;box-shadow:0 2px 6px #0000000e}.amount-options{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.amount-options button{min-height:38px;background:#fff;border:1px solid #dce3ea;border-radius:10px;color:#344054;font-weight:700;font-size:12px}.amount-options button.active{border-color:var(--green);background:var(--green-bg);color:#087e69}
+.toggle-line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:11px 0;border-bottom:1px solid #eef1f4;font-size:13px}.toggle-line:last-child{border-bottom:0}.toggle{width:43px;height:25px;border-radius:20px;border:0;background:#cbd5e1;position:relative;flex:none}.toggle:after{content:"";position:absolute;width:19px;height:19px;border-radius:50%;background:#fff;left:3px;top:3px;transition:.2s;box-shadow:0 1px 3px #0002}.toggle.on{background:var(--green)}.toggle.on:after{left:21px}
+.adjust-card{padding:15px}.selected-player{display:flex;align-items:center;gap:10px;margin:7px 0 13px}.selected-player .avatar{margin:0;width:39px;height:39px}.selected-player .name{font-size:14px;font-weight:750}.selected-player .money{margin-left:auto;font-size:18px;font-weight:850}.choice-btn{border-radius:13px;min-height:45px;font-weight:800;font-size:14px;border:1px solid;display:flex;align-items:center;justify-content:center;gap:8px}.choice-btn.plus{color:#087e69;background:var(--green-bg);border-color:#9de5c9}.choice-btn.minus{color:#be3434;background:var(--red-bg);border-color:#ffb6b6}.choice-btn.active{outline:2px solid currentColor;outline-offset:1px}.primary{border:0;background:linear-gradient(100deg,#0aad7c,#079b72);color:#fff;font-weight:800;font-size:15px;border-radius:14px;min-height:50px;width:100%;box-shadow:0 5px 12px #079b7225}.secondary{border:1px solid var(--line);background:#fff;color:#344054;font-weight:700;border-radius:13px;min-height:44px;padding:0 14px}.danger{border:1px solid #ffd0d0;background:#fff4f4;color:#c13e3e;border-radius:13px;min-height:44px;padding:0 14px;font-weight:700}.hint{font-size:11px;line-height:1.5;color:var(--muted);margin-top:9px}.status-save{display:flex;align-items:center;gap:7px;color:#087e69;font-size:11px;margin-top:9px}.dot{width:7px;height:7px;border-radius:100%;background:#10b981}
+.tx{display:flex;align-items:center;gap:10px;padding:13px 0;border-bottom:1px solid #edf0f3}.tx:last-child{border-bottom:0}.tx .avatar{margin:0;width:40px;height:40px;flex:none}.tx-main{flex:1;min-width:0}.tx-title{font-weight:750;font-size:14px}.tx-sub{font-size:11px;color:var(--muted);margin-top:4px}.tx-amount{font-size:15px;font-weight:850;white-space:nowrap}.empty{text-align:center;color:var(--muted);font-size:13px;padding:30px 12px}.bottomnav{position:fixed;z-index:8;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:560px;display:flex;justify-content:space-around;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:8px 8px calc(8px + env(safe-area-inset-bottom));backdrop-filter:blur(12px)}.nav-btn{border:0;background:transparent;color:#8a94a3;display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10px;min-width:64px;padding:3px}.nav-btn .ico{font-size:19px}.nav-btn.active{color:#079b72;font-weight:800}
+.round-tag{display:inline-flex;background:#eff8f4;color:#087e69;border:1px solid #d0f0e2;padding:5px 9px;border-radius:20px;font-size:11px;font-weight:750}.quick-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:7px}.quick-grid button{background:#fff;border:1px solid var(--line);border-radius:11px;min-height:37px;font-size:12px;color:#475467;font-weight:650}.quick-grid button:active{background:#e8faf3}
+.player-edit{display:flex;align-items:center;gap:9px;margin-bottom:8px}.player-edit .field{min-height:42px}.player-edit .remove{width:42px;flex:none;border:1px solid #f3d2d2;background:#fff6f6;color:#c44;border-radius:11px;height:42px}.toast{position:fixed;z-index:20;bottom:90px;left:50%;transform:translate(-50%,14px);opacity:0;transition:.22s;background:#172b3b;color:#fff;padding:10px 15px;border-radius:22px;font-size:12px;box-shadow:0 8px 25px #0003;pointer-events:none;max-width:90%;text-align:center}.toast.show{opacity:1;transform:translate(-50%,0)}.round-row{display:flex;align-items:center;justify-content:space-between;padding:13px 0;border-bottom:1px solid #edf0f3}.round-row:last-child{border:0}.round-row strong{font-size:14px}.big-number{font-size:24px;font-weight:850;letter-spacing:-.6px}.divider{height:1px;background:var(--line);margin:14px 0}.small-button{border:1px solid #bcebd8;color:#087e69;background:#effbf6;border-radius:11px;padding:8px 11px;font-size:12px;font-weight:750}
+@media(min-width:560px){body{padding-top:18px}.app{border-radius:20px;overflow:hidden;box-shadow:0 8px 35px #1b344a18;min-height:calc(100vh - 36px)}.bottomnav{bottom:18px;border-radius:0 0 20px 20px}}
+
+.pc-preview-note{display:none}
+@media(min-width:800px){
+ html,body{background:radial-gradient(ellipse at 50% 0%,#ffffff 0%,#f4f7fb 52%,#e9eff5 100%);}
+ body{padding:25px 18px 34px;}
+ .pc-preview-note{display:flex;align-items:center;justify-content:center;gap:8px;max-width:560px;margin:0 auto 12px;color:#667085;font-size:10px;font-weight:800;letter-spacing:1.1px;}
+ .pc-dot{width:7px;height:7px;border-radius:50%;background:#10b981;box-shadow:0 0 0 4px #10b98120}
+ .pc-note-sub{font-weight:500;letter-spacing:0;text-transform:none}
+ .app{width:100%;max-width:560px;min-height:calc(100vh - 105px);border-radius:27px;border:1px solid #dce5ec;overflow:hidden;box-shadow:0 24px 70px rgba(20,42,64,.16);background:var(--bg)}
+ .bottomnav{bottom:34px;border-radius:0 0 27px 27px;}
+}
+
+
+.modal-backdrop{position:fixed;inset:0;z-index:30;background:rgba(13,27,42,.52);display:none;align-items:center;justify-content:center;padding:20px}.modal-backdrop.show{display:flex}.money-modal{width:min(100%,360px);background:#fff;border-radius:22px;padding:20px;box-shadow:0 22px 70px #0004;animation:pop-in .16s ease-out}.money-modal h2{font-size:19px;margin:0 0 5px;text-align:center}.modal-player{display:flex;align-items:center;justify-content:center;gap:9px;margin:13px 0 18px;color:#344054;font-weight:750}.modal-player .avatar{margin:0;width:40px;height:40px}.modal-balance{text-align:center;color:var(--muted);font-size:12px;margin-top:-10px;margin-bottom:15px}.modal-actions{display:flex;gap:9px;margin-bottom:14px}.modal-actions button{flex:1;min-height:47px;border-radius:13px;border:1px solid;font-weight:800;font-size:14px}.modal-actions .plus{color:#087e69;background:var(--green-bg);border-color:#9de5c9}.modal-actions .minus{color:#be3434;background:var(--red-bg);border-color:#ffb6b6}.modal-actions button.active{outline:2px solid currentColor;outline-offset:1px}.modal-buttons{display:flex;gap:9px;margin-top:15px}.modal-buttons button{flex:1;min-height:46px}.modal-cancel{border:1px solid var(--line);background:#fff;color:#475467;border-radius:13px;font-weight:750}.money-modal .field{text-align:center;font-size:18px;font-weight:750}@keyframes pop-in{from{opacity:0;transform:scale(.96)}to{opacity:1;transform:scale(1)}}
+
+/* Visual refresh: clearer hierarchy, larger touch targets, calmer contrast */
+:root{--green:#087f5b;--green2:#10a875;--green-bg:#eaf8f1;--red:#d94848;--red-bg:#fff0f0;--ink:#172638;--muted:#718096;--line:#e4eaee;--bg:#f3f6f8;--card:#fff;--shadow:0 5px 18px rgba(22,42,58,.055)}
+html,body{background:#f1f5f7}.topbar{padding:15px 18px;background:rgba(255,255,255,.97)}.brandmark{border-radius:12px;box-shadow:none}.brand h1{font-size:21px}.page{padding:18px 15px 24px}.hero{border:0;background:linear-gradient(135deg,#e3f6ec,#f5fbf7);padding:19px;border-radius:20px}.hero-value{font-size:25px}.section-head{margin:18px 2px 12px}.section-head h2{font-size:17px;font-weight:800}.grid{gap:12px}.player-card{border:1px solid #e1e8ec;border-radius:19px;padding:15px 11px 14px;min-height:158px;box-shadow:0 4px 13px rgba(20,40,55,.045)}.player-card.positive{border-color:#b7e8d2;background:linear-gradient(180deg,#f2fbf6,#fff)}.player-card:focus-visible{outline:3px solid #8dddb8;outline-offset:2px}.player-card .avatar{width:54px;height:54px;font-size:29px;margin-bottom:8px;border:2px solid #d4eee2;background:#eef8f3}.player-name{font-size:15px;color:#243447}.balance{font-size:19px;margin-top:7px;letter-spacing:-.3px}.rank{font-size:10px;padding:5px 8px;background:#07865f}.rank.loss{background:#d94848}.small-meta{font-size:11px;margin-top:6px}.summary-row{padding:14px 15px;border-radius:15px;box-shadow:0 3px 10px #20304008}.card{border-radius:19px;padding:16px}.field{min-height:49px;border-radius:13px;font-size:16px}.choice-btn{min-height:49px;border-radius:14px;font-size:14px}.primary{min-height:51px;border-radius:14px;background:#087f5b;box-shadow:0 5px 13px #087f5b22}.secondary{min-height:46px;border-radius:13px}.bottomnav{padding-top:10px}.nav-btn{font-size:11px}.nav-btn .ico{font-size:20px}
+/* Centered player money dialog */
+.modal-backdrop{background:rgba(15,29,42,.50);backdrop-filter:blur(4px);padding:18px}.money-modal{width:min(100%,380px);padding:22px;border-radius:23px;box-shadow:0 22px 65px rgba(10,28,42,.25)}.money-modal h2{font-size:20px;font-weight:850;margin-bottom:10px}.modal-player{justify-content:flex-start;background:#f5f8f9;border-radius:15px;padding:11px 13px;margin:14px 0 20px;font-size:15px}.modal-player .avatar{width:48px;height:48px;font-size:27px;border:2px solid #d4eee2}.modal-balance{text-align:left;margin:0 0 16px;padding-left:4px;font-size:13px}.modal-balance b{font-size:15px}.modal-actions{gap:10px;margin-bottom:17px}.modal-actions button{min-height:50px;border-radius:14px;font-size:14px}.modal-actions .plus{background:#eaf8f1;border-color:#a8dfc5;color:#087f5b}.modal-actions .minus{background:#fff0f0;border-color:#f1b5b5;color:#c83d3d}.modal-actions button.active{outline:2px solid currentColor;outline-offset:1px}.money-modal .form-label{font-size:13px;font-weight:800}.money-modal .field{height:55px;text-align:left;font-size:20px;font-weight:800;padding:0 14px;border:1.5px solid #dce5e8}.modal-buttons{gap:10px;margin-top:17px}.modal-buttons button{min-height:50px;border-radius:14px;font-size:14px}.modal-cancel{font-weight:800}.modal-buttons .primary{font-weight:850}.modal-backdrop.show .money-modal{animation:pop-in .18s ease-out}
+.name-edit-backdrop{position:fixed;inset:0;z-index:60;background:rgba(10,22,35,.42);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:20px}.name-edit-backdrop.show{display:flex}.name-edit-card{width:min(100%,340px);background:#fff;border-radius:20px;padding:21px;box-shadow:0 20px 60px #0003;animation:pop-in .16s ease-out}.name-edit-card h3{margin:0 0 13px;font-size:18px}.name-edit-card input{width:100%;height:50px;border:1.5px solid var(--line);border-radius:12px;padding:0 13px;font-size:16px;font-weight:700}.editable-player-name{cursor:pointer;border-bottom:1px dashed #98a2b3;padding-bottom:2px}.editable-player-name:after{content:" ✎";font-size:11px;color:#079b72}.name-edit-card .modal-buttons{margin-top:16px}@media(max-width:360px){.player-card{padding:12px 8px;min-height:150px}.balance{font-size:17px}.money-modal{padding:18px}}
+
+
+.rank-modal,.settle-modal{width:min(100%,430px);max-height:88vh;overflow:auto;background:#fff;border-radius:22px;padding:20px;box-shadow:0 22px 70px #0004}
+.rank-modal h2,.settle-modal h2{font-size:20px;margin:0 0 6px;font-weight:850}.modal-intro{font-size:12px;color:var(--muted);line-height:1.5;margin:0 0 15px}
+.rank-line{display:grid;grid-template-columns:1fr 150px;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid #edf0f3}.rank-person{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:750}.rank-person .avatar{width:36px;height:36px;font-size:20px;margin:0;flex:none}.rank-select{min-height:43px;border:1px solid #dce5e8;border-radius:11px;background:#fff;padding:0 8px;font-size:13px;width:100%;color:var(--ink)}
+.settle-person{padding:12px 0;border-bottom:1px solid #edf0f3}.settle-person:last-child{border-bottom:0}.settle-head{display:flex;align-items:center;gap:9px;margin-bottom:9px}.settle-head .avatar{width:36px;height:36px;margin:0;font-size:20px}.settle-name{font-size:14px;font-weight:800}.settle-rank{margin-left:auto;font-size:11px;color:#087e69;background:#eaf8f1;padding:5px 8px;border-radius:20px;font-weight:800}.settle-controls{display:grid;grid-template-columns:1fr 1.2fr;gap:8px}.settle-direction{display:flex;gap:5px}.settle-direction button{flex:1;min-height:42px;border:1px solid #dce5e8;border-radius:10px;background:#fff;font-size:12px;font-weight:800}.settle-direction button.active.plus{background:#eaf8f1;color:#087e5b;border-color:#a8dfc5}.settle-direction button.active.minus{background:#fff0f0;color:#c83d3d;border-color:#f1b5b5}.settle-amount{width:100%;min-width:0;min-height:42px;border:1px solid #dce5e8;border-radius:10px;padding:0 10px;font-size:15px;font-weight:750}
+.history-round{padding:13px 0;border-bottom:1px solid #e9eef1}.history-round:last-child{border-bottom:0}.history-round-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}.history-round-title{font-weight:850;font-size:14px}.history-rankline{font-size:11px;color:#64748b;line-height:1.6;margin-bottom:6px}.history-round .tx{padding:10px 0}.history-round .tx .avatar{width:34px;height:34px;font-size:19px}
+
+
+/* Chốt ván: vertical transaction ledger and historical scoreboard */
+.bottomnav{justify-content:space-around;gap:2px}.nav-btn{min-width:0;flex:1;font-size:10px}
+.closeout-metrics{gap:8px}.closeout-metrics .card{margin-bottom:0;padding:13px 11px}.closeout-metrics .big-number{font-size:19px;overflow-wrap:anywhere}
+.vertical-ledger-item{padding:12px 0;border-bottom:1px solid #edf0f3}.vertical-ledger-item:last-child{border-bottom:0}.vertical-ledger-name{font-size:14px;font-weight:850;color:#172638}.vertical-ledger-meta{font-size:11px;color:#718096;margin-top:3px}.vertical-ledger-amount{font-size:17px;font-weight:900;margin-top:5px}.vertical-ledger-tag{display:inline-block;margin-left:6px;font-size:10px;font-weight:800;padding:3px 7px;border-radius:20px;background:#eef3f5;color:#536273;vertical-align:2px}
+.score-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:12px 0;border-bottom:1px solid #edf0f3;align-items:center}.score-row:last-child{border-bottom:0}.score-name{font-size:13px;font-weight:850}.score-sub{font-size:10px;color:#718096;margin-top:4px}.score-value{text-align:right;font-size:15px;font-weight:900;white-space:nowrap}.score-columns{font-size:10px;color:#718096;display:flex;gap:10px;margin-top:5px;flex-wrap:wrap}
+.history-round .tx{display:block;padding:11px 0}.history-round .tx .avatar{display:none}.history-round .tx-main{display:block}.history-round .tx-title{font-size:14px;font-weight:850}.history-round .tx-sub{margin-top:3px}.history-round .tx-amount{display:block;margin-top:5px;font-size:17px}
+.name-edit-backdrop{position:fixed;inset:0;z-index:60;background:rgba(10,22,35,.42);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;padding:20px}.name-edit-backdrop.show{display:flex}.name-edit-card{width:min(100%,340px);background:#fff;border-radius:20px;padding:21px;box-shadow:0 20px 60px #0003;animation:pop-in .16s ease-out}.name-edit-card h3{margin:0 0 13px;font-size:18px}.name-edit-card input{width:100%;height:50px;border:1.5px solid var(--line);border-radius:12px;padding:0 13px;font-size:16px;font-weight:700}.editable-player-name{cursor:pointer;border-bottom:1px dashed #98a2b3;padding-bottom:2px}.editable-player-name:after{content:" ✎";font-size:11px;color:#079b72}.name-edit-card .modal-buttons{margin-top:16px}@media(max-width:360px){.nav-btn{font-size:9px}.nav-btn .ico{font-size:18px}.closeout-metrics .big-number{font-size:17px}}
+.payout-modal{width:min(100%,420px);max-height:88vh;overflow:auto;background:#fff;border-radius:22px;padding:20px;box-shadow:0 22px 70px #0004}
+.payout-modal h2{font-size:20px;margin:0 0 6px;font-weight:850}
+.payout-row{display:grid;grid-template-columns:1fr;gap:9px;align-items:center;padding:13px 0;border-bottom:1px solid #edf0f3}.payout-row-main{display:grid;grid-template-columns:1fr 1.1fr;gap:10px;align-items:center}.payout-direction{display:flex;gap:7px}.payout-direction button{flex:1;min-height:38px;border:1px solid #dce5e8;border-radius:10px;background:#fff;color:#667085;font-size:12px;font-weight:800}.payout-direction button.active.plus{background:#eaf8f1;color:#087e5b;border-color:#a8dfc5}.payout-direction button.active.minus{background:#fff0f0;color:#c83d3d;border-color:#f1b5b5}
+.payout-label{font-size:14px;font-weight:850}.payout-label small{display:block;font-size:11px;font-weight:600;color:#667085;margin-top:3px}
+.payout-input{width:100%;min-width:0;height:47px;border:1px solid #dce5e8;border-radius:11px;padding:0 10px;font-size:16px;font-weight:800}
+.settle-auto-amount{font-size:18px;font-weight:900;margin:3px 0 2px 45px}
+
+.rank-sort-legend{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;font-size:10px;color:#718096;margin:-5px 0 10px}
+.rank-sort-row{display:flex;align-items:center;gap:10px;padding:11px 10px;margin:7px 0;border:1px solid #e5ebef;border-radius:15px;background:#fff;min-height:66px;transition:transform .16s ease,box-shadow .16s ease,border-color .16s ease,background .16s ease;user-select:none;-webkit-user-select:none}
+.rank-sort-row:active{background:#f4fbf7}.rank-sort-row.dragging{z-index:5;position:relative;transform:scale(1.035);border-color:#0a9b70;background:#f0fbf6;box-shadow:0 12px 28px #0a76502b;}
+.rank-grip{width:36px;height:42px;flex:none;display:grid;place-items:center;border-radius:11px;background:#f0f4f6;color:#60717e;font-size:21px;font-weight:900;cursor:grab;touch-action:none}
+.rank-grip:active{cursor:grabbing;background:#dff5e9;color:#087f5b}
+.rank-place{width:36px;height:36px;flex:none;display:grid;place-items:center;border-radius:50%;background:#eaf8f1;color:#087f5b;font-size:14px;font-weight:900}
+.rank-sort-row:nth-child(1) .rank-place{background:#fff3d6;color:#a56b00}.rank-sort-row:nth-child(2) .rank-place{background:#edf1f5;color:#566575}.rank-sort-row:nth-child(3) .rank-place{background:#fbe9dc;color:#a75a2a}.rank-sort-row:nth-child(4) .rank-place{background:#f2edff;color:#7153a6}
+.rank-sort-person{display:flex;align-items:center;gap:9px;min-width:0;flex:1}.rank-sort-person .avatar{width:40px;height:40px;margin:0;flex:none}.rank-sort-name{font-size:14px;font-weight:850;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.rank-sort-sub{font-size:10px;color:#758391;margin-top:3px}
+.rank-sort-row.outside{opacity:.72;background:#fafbfc}.rank-sort-row.outside .rank-place{background:#eef1f3;color:#77838c}
+.rank-sort-row.drop-target{border-color:#0a9b70;background:#f1fbf6}
+
+
+
+/* Statistics matrix and selectable light/dark appearance */
+.stats-overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin-bottom:17px}.stats-metric{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;box-shadow:var(--shadow)}.stats-metric span{display:block;color:var(--muted);font-size:11px;font-weight:650}.stats-metric strong{display:block;font-size:23px;line-height:1.25;margin-top:4px;font-weight:900}.stats-section-head{margin-top:17px}.stats-player-cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:16px}.stats-player-card{min-width:0;background:var(--card);border:1px solid var(--line);border-radius:13px;padding:10px 11px;display:grid;grid-template-columns:30px minmax(0,1fr);column-gap:8px;align-items:center}.stats-avatar{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--soft);font-size:17px;grid-row:span 2}.stats-player-name{font-size:12px;font-weight:800;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.stats-player-total{font-size:17px;font-weight:900;margin-top:2px;white-space:nowrap}.stats-table-card{background:var(--card);border:1px solid var(--line);border-radius:15px;overflow:hidden;box-shadow:var(--shadow)}.stats-table-hint{font-size:10px;color:var(--muted);padding:10px 11px;border-bottom:1px solid var(--line)}.stats-table-scroll{overflow:auto;max-height:62vh;overscroll-behavior:contain}.stats-table{border-collapse:separate;border-spacing:0;min-width:100%;width:max-content;font-variant-numeric:tabular-nums}.stats-table th,.stats-table td{min-width:76px;text-align:center;padding:12px 8px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);font-size:14px;font-weight:850;white-space:nowrap}.stats-table thead th{position:sticky;top:0;z-index:3;background:var(--table-head);color:var(--ink);font-size:11px;min-width:82px}.stats-table th:first-child,.stats-table td:first-child{position:sticky;left:0;z-index:2;min-width:42px;width:42px;background:var(--table-head);color:var(--muted)}.stats-table thead th:first-child{z-index:4}.stats-table tbody tr:nth-child(even) td{background:var(--table-alt)}.stats-table tbody tr:nth-child(even) td:first-child{background:var(--table-head)}.stats-table td.score-positive{color:var(--green)}.stats-table td.score-negative{color:var(--red)}.stats-table td.score-zero{color:var(--muted)}.stats-table tfoot th,.stats-table tfoot td{position:sticky;bottom:0;z-index:2;background:var(--table-head);border-bottom:0;border-top:2px solid var(--line)}.stats-table tfoot th:first-child{z-index:3}.theme-choice-row{display:grid;grid-template-columns:1fr 1fr;gap:9px}.theme-choice{border:1px solid var(--line);border-radius:13px;background:var(--soft);color:var(--ink);padding:9px;display:flex;align-items:center;gap:9px;font-size:13px;font-weight:800;text-align:left}.theme-check{margin-left:auto;opacity:0;color:var(--green)}.theme-choice.active{border-color:var(--green);box-shadow:0 0 0 2px rgba(16,185,129,.15)}.theme-choice.active .theme-check{opacity:1}.theme-preview{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font-size:18px}.light-preview{background:#fff;color:#e9a23b;border:1px solid #e4e7ec}.dark-preview{background:#171a25;color:#c4b5fd;border:1px solid #34394a}
+body.dark{--green:#35d399;--green2:#34d399;--green-bg:#153b32;--red:#fb737d;--red-bg:#40242b;--ink:#f1f4fa;--muted:#9aa4b5;--line:#303544;--bg:#10121b;--card:#1a1e2a;--shadow:0 7px 22px rgba(0,0,0,.2);--soft:#222735;--table-head:#252a39;--table-alt:#171b27;color:var(--ink)}body.dark .topbar,body.dark .bottomnav{background:rgba(20,23,33,.97);border-color:var(--line)}body.dark .icon-btn,body.dark .secondary,body.dark .field,body.dark .amount-options button,body.dark .quick-grid button{background:#242938;color:var(--ink);border-color:var(--line)}body.dark .segmented{background:#252a39}body.dark .segmented button{color:#b6bfce}body.dark .segmented button.active{background:#3a4152;color:#fff}body.dark .player-card,body.dark .stats-player-card{background:#1a1e2a;border-color:#303544}body.dark .player-card.positive{background:linear-gradient(180deg,#172e2a,#1a1e2a);border-color:#276b56}body.dark .avatar{background:#253b3a;border-color:#35665b}body.dark .neutral-text{color:#c1c8d4}body.dark .summary-row,body.dark .hero{background:#1a302d;border-color:#28574c}body.dark .hero-title{color:#a8d9c8}body.dark .hero-value{color:#6ee7b7}body.dark .pill{background:#203b34;color:#8ce8c4;border-color:#315e50}body.dark .choice-btn.plus{background:#17392f;color:#65e5b2;border-color:#28664f}body.dark .choice-btn.minus{background:#3a242b;color:#ff8991;border-color:#75404a}body.dark .modal-backdrop,body.dark .name-edit-backdrop{background:rgba(0,0,0,.68)}body.dark .money-modal,body.dark .name-edit-card,body.dark .rank-modal,body.dark .settle-modal,body.dark .payout-modal{background:#1b202d;color:var(--ink);border:1px solid var(--line)}body.dark .modal-cancel{background:#282e3d;color:var(--ink);border-color:var(--line)}body.dark .rank-sort-row,body.dark .payout-row,body.dark .tx,body.dark .round-row{border-color:var(--line)}body.dark .rank-sort-row,body.dark .payout-input{background:#222735;color:var(--ink);border-color:var(--line)}body.dark .closeout-ledger-line{border-color:var(--line)}body.dark .closeout-ledger-description{color:var(--ink)}body.dark .toast{background:#e7edf7;color:#171b27}
+
+.special-action-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin:0 0 14px}.special-action-grid button{min-height:43px;border:1px solid var(--line);border-radius:11px;background:var(--soft);color:var(--ink);font-size:12px;font-weight:800;padding:5px 3px}.special-action-grid button.active{outline:2px solid var(--green);background:var(--green-bg);color:var(--green)}
+.player-card{overflow:visible}.player-card .avatar-wrap{position:relative;width:58px;height:58px;margin:0 auto 8px;overflow:visible}.player-card .avatar-wrap .avatar{width:54px;height:54px;margin:0}.player-stamps{position:absolute;right:-22px;top:-5px;display:flex;flex-direction:column;gap:2px;align-items:flex-start;z-index:4;pointer-events:none;min-height:1px}.player-stamp{font-size:9px;line-height:1.35;font-weight:900;padding:2px 5px;border-radius:7px;color:#fff;background:#d94848;border:1px solid rgba(255,255,255,.9);white-space:nowrap;box-shadow:0 2px 5px #0002}.player-stamp.u{background:#087f5b}.player-stamp.chot{background:#2563eb}.name-mom-badge{display:inline-block;margin-left:6px;vertical-align:1px;font-size:9px;line-height:1.35;font-weight:900;padding:2px 5px;border-radius:7px;color:#fff;background:#d94848;white-space:nowrap;box-shadow:0 2px 5px #0002}
+body.dark .special-action-grid button{background:#252a39;color:var(--ink);border-color:var(--line)}body.dark .special-action-grid button.active{background:#17392f;color:#65e5b2;border-color:#28664f}
+
+.settle-breakdown{margin:8px 0 9px;padding:8px 10px;background:var(--soft);border:1px solid var(--line);border-radius:11px}.settle-breakdown-line{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;padding:4px 0;font-size:11px;color:var(--muted)}.settle-breakdown-line span{min-width:0;overflow-wrap:anywhere}.settle-breakdown-line b{white-space:nowrap;font-size:12px}.settle-total-line{display:flex;align-items:center;justify-content:space-between;gap:10px;padding-top:8px;border-top:1px solid var(--line);font-size:12px;font-weight:800}.settle-total-line strong{font-size:17px;white-space:nowrap}
+</style>
+</head>
+<body>
+<div class="pc-preview-note"><span class="pc-dot"></span> SỔ ĐIỂM · ỨNG DỤNG GHI ĐIỂM <span class="pc-note-sub">· Dùng thử các thao tác trong cửa sổ bên dưới</span></div>
+<div class="app">
+<header class="topbar"><div class="brand"><div class="brandmark">♠</div><div><h1>Sổ điểm <sup style="font-size:10px;font-weight:600;vertical-align:super;letter-spacing:.2px;opacity:.72">by Minz</sup></h1></div></div><div class="top-actions"><button class="icon-btn" onclick="showPage('settings')" aria-label="Cài đặt">⚙</button></div></header>
+<main>
+<section id="page-home" class="page active">
+ <div class="hero"><div class="hero-row"><div><div class="hero-title" id="session-subtitle">CHƯA CÓ BÀN CHƠI</div><div class="hero-value" id="round-count">Tạo bàn mới để bắt đầu</div></div><span class="pill" id="game-pill">SỔ ĐIỂM</span></div></div>
+ <div id="no-session" class="card"><div style="font-size:34px;margin-bottom:8px">🃏</div><h2 style="margin:0 0 7px;font-size:18px">Bắt đầu một bàn mới</h2><p class="muted" style="font-size:13px;line-height:1.55;margin:0 0 15px">Tạo bàn chơi, thêm người chơi và ghi lại điểm thắng/thua sau từng ván.</p><button class="primary" onclick="showPage('setup')">＋ Tạo bàn mới</button></div>
+ <div id="session-content" style="display:none">
+  <div class="section-head"><h2>Kết quả người chơi</h2><span class="round-tag" id="round-label">Ván 1</span></div>
+  <div class="grid" id="players-grid"></div><div class="hint" style="margin:-5px 2px 12px;text-align:center">👆 Chạm vào người chơi để điều chỉnh chặt heo, cộng/trừ nhầm hoặc khoản phát sinh sau khi chốt ván</div>
+  <div class="summary-row"><span><b>Tổng chênh lệch</b></span><span id="total-balance" class="muted">0 điểm · Đã cân bằng</span></div>
+  <div class="section-head"><h2>Kết thúc ván</h2><span class="eyebrow">Xếp hạng tính điểm</span></div>
+  <div class="card"><button class="primary" onclick="openRankModal()">🏆 Kết thúc ván & chọn thứ hạng</button><div class="hint">Chọn thứ hạng cho từng người. Điểm thắng/thua sẽ tự tính theo mức đã thiết lập khi tạo bàn. Xác nhận xong ứng dụng tự chuyển sang ván mới.</div></div>
+  <select id="adjust-player" style="display:none" aria-hidden="true"></select>
+  <div class="section-head"><h2>Thao tác ván chơi</h2></div>
+  <div class="card"><button class="secondary" style="width:100%" onclick="showPage('history')">▤ Xem lịch sử các ván</button><div class="hint">Mọi lần cộng/trừ điểm được lưu theo từng ván trong mục Lịch sử.</div></div>
+ </div>
+</section>
+<section id="page-setup" class="page">
+ <div class="section-head"><h2>Tạo bàn mới</h2><span class="eyebrow">Thiết lập bàn chơi</span></div>
+ <div class="card">
+  <div class="field-group"><label class="form-label">1. Chọn bộ môn</label><div class="segmented"><button id="game-tienlen" class="active" onclick="setGame('Tiến Lên')">🂡 Tiến Lên</button><button id="game-phom" onclick="setGame('Phỏm')">🃏 Phỏm (Tá Lả)</button></div></div>
+  <div class="field-group" id="rule-field"><label class="form-label">2. Chọn luật chơi</label><div class="segmented"><button id="rule-nam" class="active" onclick="setRule('Miền Nam')">Tiến Lên Miền Nam</button><button id="rule-bac" onclick="setRule('Miền Bắc')">Tiến Lên Miền Bắc</button></div></div>
+  <div class="field-group"><label class="form-label">Tên người chơi</label><div id="setup-players"></div><button class="secondary" style="width:100%;margin-top:5px" onclick="addSetupPlayer()">＋ Thêm người chơi</button></div>
+  <button class="primary" onclick="createSession()">▶ Bắt đầu ghi điểm</button>
+ </div>
+ <div class="hint">Bạn có thể đổi tên người chơi khi tạo bàn. Số dư và lịch sử của bàn hiện tại được lưu tự động.</div>
+</section>
+<section id="page-history" class="page">
+ <div class="section-head"><h2>Lịch sử · Bàn 1</h2><span class="eyebrow" id="history-count">0 giao dịch</span></div>
+ <div class="card" id="history-list"></div>
+</section>
+<section id="page-stats" class="page stats-page">
+ <div class="section-head"><h2>Thống kê điểm</h2><span class="eyebrow" id="stats-session-label">Bàn hiện tại</span></div>
+ <div class="stats-overview"><div class="stats-metric"><span>Tổng số ván</span><strong id="stat-rounds">0</strong></div><div class="stats-metric"><span>Lượt ghi điểm</span><strong id="stat-txs">0</strong></div></div>
+ <div class="section-head stats-section-head"><h2>Tổng điểm người chơi</h2><span class="eyebrow">Điểm hiện tại</span></div><div id="stats-player-cards" class="stats-player-cards"></div>
+ <div class="section-head stats-section-head"><h2>Chi tiết từng ván</h2><span class="eyebrow">Cộng xanh · Trừ đỏ</span></div>
+ <div class="stats-table-card"><div class="stats-table-hint">Vuốt ngang để xem đủ người chơi · Vuốt dọc để xem các ván</div><div class="stats-table-scroll" id="stats-table-scroll"><table class="stats-table" id="stats-table"></table></div></div>
+</section>
+<section id="page-closeout" class="page">
+ <div class="section-head"><h2>Chốt ván</h2><span class="eyebrow">Bảng điểm & tổng kết</span></div>
+ <div class="card closeout-round-count"><div class="eyebrow">Số ván đã chốt</div><div class="big-number" id="closeout-rounds">0</div></div>
+ <div class="section-head"><h2>Bảng điểm lịch sử</h2><span class="eyebrow">Theo từng người chơi</span></div>
+ <div class="card" id="closeout-scoreboard"></div>
+ <div class="section-head"><h2>Lịch sử cộng / trừ</h2><span class="eyebrow">Tên trên · điểm bên dưới</span></div>
+ <div class="card" id="closeout-ledger"></div>
+</section>
+<section id="page-settings" class="page">
+ <div class="section-head"><h2>Cài đặt & dữ liệu</h2></div>
+ <div class="card"><div class="toggle-line"><div><b>Lưu dữ liệu tự động</b><div class="eyebrow">Lưu ngay trên thiết bị sau mỗi thao tác</div></div><span class="pill">ĐANG BẬT</span></div><div class="toggle-line"><div><b>Sao lưu dữ liệu</b><div class="eyebrow">Xuất file để chuyển sang điện thoại khác</div></div><button class="small-button" onclick="exportBackup()">Xuất file</button></div><div class="toggle-line"><div><b>Khôi phục dữ liệu</b><div class="eyebrow">Chọn file sao lưu Sổ điểm</div></div><button class="small-button" onclick="document.getElementById('backup-file').click()">Nhập file</button><input type="file" id="backup-file" accept="application/json,.json" style="display:none" onchange="importBackup(event)"></div></div>
+ <div class="card theme-settings-card"><h3 style="font-size:15px;margin:0 0 6px">Giao diện</h3><div class="eyebrow" style="margin-bottom:12px">Chọn chế độ sáng hoặc tối theo sở thích</div><div class="theme-choice-row"><button type="button" class="theme-choice" id="theme-light-btn" onclick="setTheme('light')"><span class="theme-preview light-preview">☀</span><span>Sáng</span><span class="theme-check">✓</span></button><button type="button" class="theme-choice" id="theme-dark-btn" onclick="setTheme('dark')"><span class="theme-preview dark-preview">☾</span><span>Tối</span><span class="theme-check">✓</span></button></div></div>
+ <div class="card"><h3 style="font-size:15px;margin:0 0 8px">Bàn hiện tại</h3><div class="eyebrow" id="settings-session">Chưa tạo bàn</div><button class="secondary" style="width:100%;margin-top:13px" onclick="showPage('setup')">Tạo bàn mới</button></div>
+ <div class="card"><h3 style="font-size:15px;margin:0 0 7px">Lưu ý</h3><p class="hint" style="margin:0">Dữ liệu được lưu cục bộ trong ứng dụng. Không gỡ cài đặt hoặc xóa dữ liệu ứng dụng nếu chưa xuất file sao lưu. Khi đổi điện thoại, hãy xuất file sao lưu ở máy cũ và nhập vào máy mới.</p></div>
+</section>
+</main>
+<nav class="bottomnav"><button class="nav-btn active" data-page="home" onclick="showPage('home')"><span class="ico">▦</span> Bảng điểm</button><button class="nav-btn" data-page="history" onclick="showPage('history')"><span class="ico">◷</span> Lịch sử</button><button class="nav-btn" data-page="closeout" onclick="showPage('closeout')"><span class="ico">✓</span> Chốt ván</button><button class="nav-btn" data-page="stats" onclick="showPage('stats')"><span class="ico">▥</span> Thống kê</button></nav>
+</div><div id="money-modal" class="modal-backdrop" onclick="if(event.target===this)closeMoneyModal()" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+ <div class="money-modal"><h2 id="modal-title">Điều chỉnh phát sinh</h2><div class="modal-player"><div class="avatar" id="modal-avatar">🙂</div><span id="modal-player-name" class="editable-player-name" role="button" tabindex="0" title="Bấm để đổi tên" onclick="openNameEdit()" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();openNameEdit()}">Người chơi</span></div><div class="modal-balance">Số dư hiện tại: <b id="modal-balance">0đ</b></div><label class="form-label" for="adjustment-round" style="display:block;text-align:left;margin:0 0 6px">Điều chỉnh cho ván</label><select id="adjustment-round" class="field" style="width:100%;margin-bottom:13px"></select><div class="modal-actions"><button id="modal-plus" class="plus active" onclick="setModalDirection('plus')">＋ Cộng điểm</button><button id="modal-minus" class="minus" onclick="setModalDirection('minus')">－ Trừ điểm</button></div><div class="special-action-grid"><button type="button" id="special-mom-btn" onclick="selectSpecialAction('mom')">🔥 Móm (Cháy)</button><button type="button" id="special-u-btn" onclick="selectSpecialAction('u')">🎉 Ù</button><button type="button" id="special-chot-btn" onclick="selectSpecialAction('chot')">🏁 Chốt</button></div><div id="special-chot-target-wrap" style="display:none;margin:0 0 12px"><label class="form-label" for="special-chot-target">Người cho ăn Chốt</label><select id="special-chot-target" class="field" style="width:100%"></select></div><label class="form-label" for="modal-amount">Số điểm điều chỉnh</label><input id="modal-amount" class="field" type="number" inputmode="numeric" min="1" step="1" placeholder="Nhập số điểm"><label class="form-label" for="modal-note" style="margin-top:12px">Ghi chú (không bắt buộc)</label><input id="modal-note" class="field" type="text" maxlength="60" placeholder="Ví dụ: Chặt heo, sửa cộng nhầm..."> <div class="modal-buttons"><button class="modal-cancel" onclick="closeMoneyModal()">Hủy</button><button class="primary" onclick="confirmMoneyModal()">✓ Xác nhận</button></div></div>
+</div>
+<div id="name-edit-modal" class="name-edit-backdrop" role="dialog" aria-modal="true" aria-labelledby="name-edit-title" onclick="if(event.target===this)closeNameEdit()">
+ <div class="name-edit-card"><h3 id="name-edit-title">✏️ Đổi tên người chơi</h3><input id="name-edit-input" type="text" maxlength="30" autocomplete="off" placeholder="Nhập tên mới"><div class="modal-buttons"><button class="modal-cancel" onclick="closeNameEdit()">Hủy</button><button class="primary" onclick="confirmNameEdit()">✓ Xác nhận</button></div></div>
+</div>
+<div id="rank-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="rank-title" onclick="if(event.target===this)closeRankModal()">
+ <div class="rank-modal"><h2 id="rank-title">🏆 Xếp hạng ván <span id="rank-round-number"></span></h2><p class="modal-intro">Giữ vào biểu tượng kéo ở bên trái rồi kéo người chơi lên hoặc xuống. Thứ tự từ trên xuống lần lượt là Nhất, Nhì, Ba, Tư. Khi thả tay, thứ hạng sẽ tự cập nhật.</p><div class="rank-sort-legend"><span>☝️ Giữ và kéo để đổi vị trí</span><span>Top 4 được tính điểm</span></div><div id="rank-player-list" class="rank-sort-list"></div><div class="modal-buttons"><button class="modal-cancel" onclick="closeRankModal()">Hủy</button><button class="primary" onclick="openSettlementModal()">Tiếp tục tính điểm</button></div></div>
+</div>
+<div id="settle-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="settle-title" onclick="if(event.target===this)closeSettlementModal()">
+ <div class="settle-modal"><h2 id="settle-title">💰 Cộng / trừ điểm ván <span id="settle-round-number"></span></h2><p class="modal-intro">Bảng dưới đây tách riêng điểm thứ hạng và các khoản Ù, Móm (Cháy), Chốt đã ghi nhận trong ván; dòng cuối là tổng điểm dự kiến của từng người. Kiểm tra trước khi xác nhận chốt ván.</p><div id="settle-player-list"></div><div class="modal-buttons"><button class="modal-cancel" onclick="backToRankModal()">Quay lại</button><button class="primary" onclick="confirmSettlement()">✓ Xác nhận & sang ván mới</button></div></div>
+</div>
+<div id="payout-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="payout-title">
+ <div class="payout-modal"><h2 id="payout-title">💵 Thiết lập điểm theo thứ hạng</h2><p class="modal-intro">Thiết lập số điểm cho từng vị trí: Nhất được cộng bao nhiêu, Nhì được cộng bao nhiêu, Ba và Tư bị trừ bao nhiêu. Sau này chỉ cần kéo người chơi vào thứ hạng, ứng dụng tự tính điểm cho mỗi ván.</p>
+  <div class="payout-row"><div class="payout-row-main"><div class="payout-label">🥇 Nhất<small id="payout-label-1">Được cộng điểm</small></div><input id="payout-rank-1" class="payout-input" type="number" min="0" step="1" inputmode="numeric" placeholder="Số điểm "></div><div class="payout-direction"><button id="payout-plus-1" class="active plus" onclick="setPayoutDirection(1,'plus')">＋ Cộng</button><button id="payout-minus-1" onclick="setPayoutDirection(1,'minus')">－ Trừ</button></div></div>
+  <div class="payout-row"><div class="payout-row-main"><div class="payout-label">🥈 Nhì<small id="payout-label-2">Được cộng điểm</small></div><input id="payout-rank-2" class="payout-input" type="number" min="0" step="1" inputmode="numeric" placeholder="Số điểm "></div><div class="payout-direction"><button id="payout-plus-2" class="active plus" onclick="setPayoutDirection(2,'plus')">＋ Cộng</button><button id="payout-minus-2" onclick="setPayoutDirection(2,'minus')">－ Trừ</button></div></div>
+  <div class="payout-row"><div class="payout-row-main"><div class="payout-label">🥉 Ba<small id="payout-label-3">Bị trừ điểm</small></div><input id="payout-rank-3" class="payout-input" type="number" min="0" step="1" inputmode="numeric" placeholder="Số điểm "></div><div class="payout-direction"><button id="payout-plus-3" class="plus" onclick="setPayoutDirection(3,'plus')">＋ Cộng</button><button id="payout-minus-3" class="active minus" onclick="setPayoutDirection(3,'minus')">－ Trừ</button></div></div>
+  <div class="payout-row"><div class="payout-row-main"><div class="payout-label">🏅 Tư<small id="payout-label-4">Bị trừ điểm</small></div><input id="payout-rank-4" class="payout-input" type="number" min="0" step="1" inputmode="numeric" placeholder="Số điểm "></div><div class="payout-direction"><button id="payout-plus-4" class="plus" onclick="setPayoutDirection(4,'plus')">＋ Cộng</button><button id="payout-minus-4" class="active minus" onclick="setPayoutDirection(4,'minus')">－ Trừ</button></div></div>
+  <div class="modal-buttons"><button class="primary" onclick="saveRankPayouts()">Lưu mức điểm & bắt đầu chơi</button></div>
+ </div>
+</div>
+<div id="special-config-modal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="special-config-title"><div class="payout-modal"><h2 id="special-config-title">⚙️ Thiết lập điểm phát sinh</h2><p class="modal-intro">Đặt mức điểm cho Móm (Cháy), Ù và ăn Chốt. Có thể điều chỉnh lại sau trong phần cài đặt bàn.</p><div class="payout-row"><div class="payout-row-main"><div class="payout-label">🔥 Móm (Cháy)<small>Người bị Móm bị trừ, người Nhất được nhận</small></div><input id="special-mom-points" class="payout-input" type="number" min="0" step="1" inputmode="numeric" placeholder="Điểm bị trừ"></div></div><div class="payout-row"><div class="payout-row-main"><div class="payout-label">🎉 Ù<small>Người Ù được cộng, người còn lại chia đều bị trừ</small></div><input id="special-u-points" class="payout-input" type="number" min="0" step="1" inputmode="numeric" placeholder="Điểm được cộng"></div></div><div class="payout-row"><div class="payout-row-main"><div class="payout-label">🏁 Ăn Chốt<small>Người ăn được cộng, người cho ăn bị trừ</small></div><input id="special-chot-points" class="payout-input" type="number" min="0" step="1" inputmode="numeric" placeholder="Điểm ăn Chốt"></div></div><div class="modal-buttons"><button class="primary" onclick="saveSpecialRules()">Lưu thiết lập & bắt đầu</button></div></div></div>
+<div id="toast" class="toast"></div>
+<script>
+const KEY='sobai_v1_data';
+let app={session:null,adjustDirection:'plus',stake:5000,setupGame:'Tiến Lên',setupRule:'Miền Nam',setupRules:{all:true,stack:true,freeze:true},setupPlayers:['Minh','Hùng','Lan','Tuấn'],historyMode:'tx'};
+const emojis=['🧑🏻','👨🏻','👩🏻','🧑🏼','👨🏽','👩🏽','🧑🏾','👩🏼'];
+function fmt(n){return new Intl.NumberFormat('vi-VN').format(Math.abs(Number(n)||0))+' điểm'}function money(n){n=Number(n)||0;return (n>0?'+':n<0?'-':'')+fmt(n)}function dateText(t){return new Date(t).toLocaleString('vi-VN',{day:'2-digit',month:'2-digit',year:'numeric',hour:'2-digit',minute:'2-digit'})}
+function save(){try{localStorage.setItem(KEY,JSON.stringify({session:app.session,setupGame:app.setupGame,setupRule:app.setupRule,setupRules:app.setupRules,setupPlayers:app.setupPlayers,stake:app.stake,theme:app.theme||'light'}));}catch(e){toast('Không thể lưu dữ liệu. Hãy kiểm tra dung lượng thiết bị.')}}
+function load(){try{let d=JSON.parse(localStorage.getItem(KEY)||'null');if(d){app.session=d.session||null;app.setupGame=d.setupGame||'Tiến Lên';app.setupRule=d.setupRule||'Miền Nam';app.setupRules=d.setupRules||app.setupRules;app.setupPlayers=d.setupPlayers||app.setupPlayers;app.stake=d.stake||5000;app.theme=d.theme||app.theme||'light';}}catch(e){app.session=null}}
+function toast(s){let el=document.getElementById('toast');el.textContent=s;el.classList.add('show');clearTimeout(window.toastTimer);window.toastTimer=setTimeout(()=>el.classList.remove('show'),1900)}
+function showPage(p){document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));document.getElementById('page-'+p).classList.add('active');document.querySelectorAll('.nav-btn').forEach(x=>x.classList.toggle('active',x.dataset.page===p));if(p==='home')renderHome();if(p==='history')renderHistory();if(p==='stats')renderStats();if(p==='closeout')renderCloseout();if(p==='setup')renderSetupPlayers();if(p==='settings')renderSettings();window.scrollTo(0,0)}
+function players(){return app.session?.players||[]}
+function balance(id){return app.session?.transactions.filter(t=>t.playerId===id).reduce((a,t)=>a+t.amount,0)||0}
+function countWins(id){let tx=app.session?.transactions.filter(t=>t.playerId===id)||[];return {win:tx.filter(t=>t.amount>0).length,loss:tx.filter(t=>t.amount<0).length}}
+function renderHome(){let s=app.session;document.getElementById('no-session').style.display=s?'none':'block';document.getElementById('session-content').style.display=s?'block':'none';if(!s){document.getElementById('session-subtitle').textContent='CHƯA CÓ BÀN CHƠI';document.getElementById('round-count').textContent='Tạo bàn mới để bắt đầu';document.getElementById('game-pill').textContent='SỔ ĐIỂM';return}
+ document.getElementById('session-subtitle').textContent=(s.game||'Tiến Lên')+' · '+(s.rule||'');document.getElementById('round-count').textContent='Ván '+s.round+' · '+s.players.length+' người chơi';document.getElementById('game-pill').textContent=s.game.toUpperCase();document.getElementById('round-label').textContent='Ván '+s.round;
+ document.getElementById('players-grid').innerHTML=s.players.map((p,i)=>{let b=balance(p.id),w=countWins(p.id),isPos=b>0;return `<div class="player-card ${isPos?'positive':''}" role="button" tabindex="0" aria-label="Điều chỉnh điểm cho ${esc(p.name)}" onclick="selectPlayerForAdjustment('${p.id}')" onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();selectPlayerForAdjustment('${p.id}')}"><span class="rank ${b<0?'loss':''}">${b>0?'+':''}${new Intl.NumberFormat('vi-VN').format(Math.abs(Math.round(b)))}đ</span><div class="avatar-wrap"><div class="avatar">${p.emoji||emojis[i%emojis.length]}</div><div class="player-stamps">${renderPlayerStamps(p)}</div></div><div class="player-name">${esc(p.name)}${((s.rounds||[]).find(r=>r.number===s.round)?.momPlayers||[]).includes(p.id)?'<span class="name-mom-badge">MÓM</span>':''}</div><div class="balance ${b>0?'positive-text':b<0?'negative-text':'neutral-text'}">${money(b)}</div><div class="small-meta">Cộng: ${w.win} · Trừ: ${w.loss}</div></div>`}).join('');
+ let net=s.players.reduce((a,p)=>a+balance(p.id),0);document.getElementById('total-balance').innerHTML=`<b class="${net===0?'positive-text':net>0?'positive-text':'negative-text'}">${money(net)}</b> <span class="muted">${net===0?'(Đã cân bằng)':'(Chưa cân bằng)'}</span>`;
+ let sel=document.getElementById('adjust-player');if(sel){let old=sel.value;sel.innerHTML=s.players.map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('');if(s.players.some(p=>p.id===old))sel.value=old;}}
+function selectPlayerForAdjustment(id){openMoneyModal(id)}
+function openMoneyModal(id){let p=players().find(x=>x.id===id);if(!p)return;document.getElementById('adjust-player').value=id;document.getElementById('modal-avatar').textContent=p.emoji||'🙂';document.getElementById('modal-player-name').textContent=p.name;let b=balance(id),el=document.getElementById('modal-balance');el.textContent=money(b);el.className=b>0?'positive-text':b<0?'negative-text':'neutral-text';let roundSelect=document.getElementById('adjustment-round');roundSelect.innerHTML=[...(app.session.rounds||[])].sort((a,b)=>b.number-a.number).map(r=>`<option value="${r.number}">Ván ${r.number}${r.finishedAt?' · Đã chốt':''}</option>`).join('');roundSelect.value=String(app.session.round);document.getElementById('modal-amount').value='';document.getElementById('modal-note').value='';app.specialAction=null;['mom','u','chot'].forEach(k=>document.getElementById('special-'+k+'-btn')?.classList.remove('active'));document.getElementById('special-chot-target-wrap').style.display='none';setModalDirection('plus');document.getElementById('money-modal').classList.add('show');document.body.style.overflow='hidden';setTimeout(()=>document.getElementById('modal-amount').focus(),80)}
+function closeMoneyModal(){document.getElementById('money-modal').classList.remove('show');document.body.style.overflow=''}
+function openNameEdit(){let id=document.getElementById('adjust-player').value,p=players().find(x=>x.id===id);if(!p)return;app.editingPlayerId=id;let input=document.getElementById('name-edit-input');input.value=p.name||'';document.getElementById('name-edit-modal').classList.add('show');setTimeout(()=>{input.focus();input.select()},60)}
+function closeNameEdit(){document.getElementById('name-edit-modal').classList.remove('show');/* Giữ nguyên cửa sổ Điều chỉnh phát sinh phía sau */}
+function confirmNameEdit(){let p=players().find(x=>x.id===app.editingPlayerId);if(!p){toast('Không tìm thấy người chơi');return}let name=document.getElementById('name-edit-input').value.trim();if(!name){toast('Tên người chơi không được để trống');document.getElementById('name-edit-input').focus();return}p.name=name;save();document.getElementById('modal-player-name').textContent=name;closeNameEdit();renderHome();renderHistory();renderCloseout();renderStats();toast('Đã đổi tên người chơi');}
+
+function setModalDirection(v){app.modalDirection=v;document.getElementById('modal-plus').classList.toggle('active',v==='plus');document.getElementById('modal-minus').classList.toggle('active',v==='minus')}
+function confirmMoneyModal(){if(app.specialAction){applySpecialAction();return}let s=app.session,id=document.getElementById('adjust-player').value,p=players().find(x=>x.id===id),v=Math.floor(Number(document.getElementById('modal-amount').value));if(!s||!p){toast('Không tìm thấy người chơi');return}if(!Number.isFinite(v)||v<=0){toast('Nhập số điểm hợp lệ');document.getElementById('modal-amount').focus();return}let amount=app.modalDirection==='plus'?v:-v;let reason=(document.getElementById('modal-note').value||'').trim();let targetRound=Number(document.getElementById('adjustment-round').value)||s.round;s.transactions.unshift({id:uid(),playerId:p.id,amount,round:targetRound,createdAt:Date.now(),note:reason|| (app.modalDirection==='plus'?'Điều chỉnh cộng điểm':'Điều chỉnh trừ điểm'),type:'adjustment'});save();closeMoneyModal();renderHome();renderHistory();renderCloseout();toast('Đã lưu điều chỉnh cho ván '+targetRound)}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(document.getElementById('name-edit-modal').classList.contains('show'))closeNameEdit();else if(document.getElementById('payout-modal').classList.contains('show')){}else if(document.getElementById('settle-modal').classList.contains('show'))closeSettlementModal();else if(document.getElementById('rank-modal').classList.contains('show'))closeRankModal();else if(document.getElementById('money-modal').classList.contains('show'))closeMoneyModal()}if(e.key==='Enter'&&document.getElementById('name-edit-modal').classList.contains('show')&&e.target.id==='name-edit-input'){e.preventDefault();confirmNameEdit()}let open=document.getElementById('money-modal').classList.contains('show');if(e.key==='Enter'&&open&&e.target.id==='modal-amount'){e.preventDefault();confirmMoneyModal()}});
+function renderSelectedPlayer(){let p=players().find(p=>p.id===document.getElementById('adjust-player').value)||players()[0];if(!p)return;document.getElementById('selected-avatar').textContent=p.emoji;document.getElementById('selected-name').textContent=p.name;let b=balance(p.id);let el=document.getElementById('selected-balance');el.textContent=money(b);el.className='money '+(b>0?'positive-text':b<0?'negative-text':'neutral-text')}
+function setDirection(v){app.adjustDirection=v;document.getElementById('plus-btn').classList.toggle('active',v==='plus');document.getElementById('minus-btn').classList.toggle('active',v==='minus')}
+function saveAdjustment(){let s=app.session;if(!s){toast('Bạn chưa tạo bàn chơi');return}let p=s.players.find(p=>p.id===document.getElementById('adjust-player').value);let v=Math.floor(Number(document.getElementById('adjust-amount').value));if(!p){toast('Hãy chọn người chơi');return}if(!Number.isFinite(v)||v<=0){toast('Nhập số điểm hợp lệ');return}let amount=app.adjustDirection==='plus'?v:-v;s.transactions.unshift({id:uid(),playerId:p.id,amount,round:s.round,createdAt:Date.now(),note:app.adjustDirection==='plus'?'Cộng điểm':'Trừ điểm'});save();document.getElementById('adjust-amount').value='';renderHome();toast('Đã cập nhật và tự động lưu')}
+function newRound(){if(!app.session)return;app.session.players.forEach(p=>{p.markers=[];p.markerEvents={}});app.session.round++;app.session.rounds.unshift({number:app.session.round,createdAt:Date.now()});save();renderHome();renderHistory();renderStats();toast('Đã chuyển sang ván '+app.session.round)}
+function openRankModal(){
+ let s=app.session;if(!s){toast('Bạn chưa tạo bàn chơi');return}
+ let currentRound=(s.rounds||[]).find(x=>x.number===s.round),momSet=new Set(Array.isArray(currentRound?.momPlayers)?currentRound.momPlayers:[]);
+ app.pendingRankOrder=s.players.map(p=>p.id).sort((a,b)=>Number(momSet.has(a))-Number(momSet.has(b)));
+ document.getElementById('rank-round-number').textContent=s.round;
+ renderRankOrder();
+ document.getElementById('rank-modal').classList.add('show');document.body.style.overflow='hidden';
+}
+function renderRankOrder(){
+ let s=app.session;if(!s)return;
+ let order=app.pendingRankOrder||s.players.map(p=>p.id);
+ let currentRound=(s.rounds||[]).find(x=>x.number===s.round),momSet=new Set(Array.isArray(currentRound?.momPlayers)?currentRound.momPlayers:[]);
+ order=[...order].sort((a,b)=>Number(momSet.has(a))-Number(momSet.has(b)));
+ app.pendingRankOrder=order;
+ document.getElementById('rank-player-list').innerHTML=order.map((id,i)=>{let p=s.players.find(x=>x.id===id);if(!p)return '';let label=i===0?'🥇 Nhất':i===1?'🥈 Nhì':i===2?'🥉 Ba':i===3?'🏅 Tư':'Ngoài top 4';let sub=i<4?'Thứ hạng '+(i+1):'Không tính trong top 4';return `<div class="rank-sort-row ${i>=4?'outside':''}" data-player-id="${p.id}"><div class="rank-grip" role="button" aria-label="Giữ để kéo ${esc(p.name)}" onpointerdown="startRankDrag(event,this)">⠿</div><div class="rank-place">${i+1}</div><div class="rank-sort-person"><div class="avatar">${p.emoji||'🙂'}</div><div style="min-width:0"><div class="rank-sort-name">${esc(p.name)}${momSet.has(p.id)?' <span class="name-mom-badge">MÓM</span>':''}</div><div class="rank-sort-sub">${label} · ${sub}</div></div></div></div>`}).join('');
+}
+let rankDragState=null;
+function startRankDrag(e,handle){
+ if(e.button!==undefined&&e.button!==0)return;
+ let row=handle.closest('.rank-sort-row');if(!row)return;e.preventDefault();
+ rankDragState={row,container:row.parentElement,pointerId:e.pointerId};row.classList.add('dragging');
+ try{handle.setPointerCapture(e.pointerId)}catch(_e){}
+ if(navigator.vibrate)navigator.vibrate(12);
+}
+function moveRankDrag(e){
+ if(!rankDragState)return;let st=rankDragState;if(e.pointerId!==undefined&&st.pointerId!==undefined&&e.pointerId!==st.pointerId)return;
+ e.preventDefault();let rows=[...st.container.querySelectorAll('.rank-sort-row:not(.dragging)')];let before=null;
+ for(let r of rows){let rect=r.getBoundingClientRect();if(e.clientY<rect.top+rect.height/2){before=r;break}}
+ if(before)st.container.insertBefore(st.row,before);else st.container.appendChild(st.row);
+}
+function endRankDrag(e){
+ if(!rankDragState)return;let st=rankDragState;st.row.classList.remove('dragging');
+ app.pendingRankOrder=[...st.container.querySelectorAll('.rank-sort-row')].map(x=>x.dataset.playerId);rankDragState=null;renderRankOrder();
+}
+document.addEventListener('pointermove',moveRankDrag,{passive:false});document.addEventListener('pointerup',endRankDrag);document.addEventListener('pointercancel',endRankDrag);
+function closeRankModal(){document.getElementById('rank-modal').classList.remove('show');document.body.style.overflow=''}
+function openSettlementModal(){
+ let s=app.session;if(!s)return;
+ let order=app.pendingRankOrder||s.players.map(p=>p.id),ranks={};
+ order.forEach((id,i)=>{ranks[id]=i<4?i+1:null});
+ app.pendingRanks=ranks;let round=s.round,roundData=(s.rounds||[]).find(x=>x.number===round)||{},momIds=Array.isArray(roundData.momPlayers)?roundData.momPlayers:[];
+ let winnerId=Object.keys(ranks).find(id=>Number(ranks[id])===1),momPoints=Number(s.specialRules?.mom||0);
+ if(winnerId&&momIds.includes(winnerId)){toast('Người đứng Nhất không thể đồng thời bị đánh dấu Móm');return}
+ document.getElementById('settle-round-number').textContent=round;
+ const names=['','Nhất','Nhì','Ba','Tư'];
+ document.getElementById('settle-player-list').innerHTML=order.map(id=>{
+  let p=s.players.find(x=>x.id===id);if(!p)return '';
+  let rank=ranks[id],isMom=momIds.includes(id),direction=rank?(s.rankDirections?.[rank]||((rank<=2)?'plus':'minus')):'minus';
+  let hasU=(s.transactions||[]).some(t=>t.round===round&&t.type==='special'&&String(t.note||'').includes('Ù'));
+  // Có Móm: người Nhất không nhận điểm hạng Nhất; các khoản phạt hạng của người không Móm chuyển cho người Nhất.
+  let rankLossTransfer=0;
+  if(!hasU&&momIds.length&&winnerId){
+   rankLossTransfer=s.players.filter(x=>x.id!==winnerId&&!momIds.includes(x.id)).reduce((sum,x)=>{
+    let otherRank=ranks[x.id];if(!otherRank)return sum;
+    let otherValue=Number(s.rankAmounts?.[otherRank]||0);
+    return sum+(otherValue>0?otherValue:0);
+   },0);
+  }
+  let base=(!hasU&&rank&&!isMom&&!(momIds.length&&id===winnerId))?Number(s.rankAmounts?.[rank]||0)*((momIds.length?'minus':direction)==='plus'?1:-1):0;
+  let momDelta=hasU?0:(isMom?-momPoints:(id===winnerId&&momIds.length?momPoints*momIds.length+rankLossTransfer:0));
+  let special=(s.transactions||[]).filter(t=>t.round===round&&t.playerId===id&&t.type==='special');
+  let specialTotal=special.reduce((sum,t)=>sum+Number(t.amount||0),0);
+  let total=base+momDelta+specialTotal;
+  let details=[];
+  if(hasU){}else if(isMom)details.push('<div class="settle-breakdown-line"><span>Điểm thứ hạng · Đã miễn do Móm</span><b class="neutral-text">0 điểm</b></div>');else if(rank&&!(momIds.length&&id===winnerId))details.push(`<div class="settle-breakdown-line"><span>Điểm ${names[rank].toLowerCase()}</span><b class="${base>0?'positive-text':base<0?'negative-text':'neutral-text'}">${money(base)}</b></div>`);
+  else if(!rank&&!hasU)details.push('<div class="settle-breakdown-line"><span>Ngoài top 4</span><b class="neutral-text">0 điểm</b></div>');
+  if(!hasU&&isMom)details.push(`<div class="settle-breakdown-line"><span>Móm · ${momIds.length} người được đánh dấu</span><b class="negative-text">${money(-momPoints)}</b></div>`);
+  if(!hasU&&id===winnerId&&momIds.length){details.push(`<div class="settle-breakdown-line"><span>Nhận từ ${momIds.length} người Móm</span><b class="positive-text">${money(momPoints*momIds.length)}</b></div>`);if(rankLossTransfer)details.push(`<div class="settle-breakdown-line"><span>Nhận từ các khoản trừ thứ hạng</span><b class="positive-text">${money(rankLossTransfer)}</b></div>`);}
+  special.forEach(t=>{let tag=t.note?.includes('Ù')?'Ù':t.note?.includes('Chốt')?'Chốt':'Phát sinh';details.push(`<div class="settle-breakdown-line"><span>${esc(tag)} · ${esc(t.note||'')}</span><b class="${t.amount>0?'positive-text':t.amount<0?'negative-text':'neutral-text'}">${money(t.amount)}</b></div>`)});
+  return `<div class="settle-person"><div class="settle-head"><div class="avatar">${p.emoji||'🙂'}</div><span class="settle-name">${esc(p.name)}${isMom?' <span class="name-mom-badge">MÓM</span>':''}</span><span class="settle-rank">${rank?names[rank]:'Ngoài top 4'}</span></div><div class="settle-breakdown">${details.join('')}</div><div class="settle-total-line"><span>Tổng điểm ván này</span><strong class="${total>0?'positive-text':total<0?'negative-text':'neutral-text'}">${money(total)}</strong></div></div>`
+ }).join('');
+ document.getElementById('rank-modal').classList.remove('show');document.getElementById('settle-modal').classList.add('show');
+}
+function setSettlementDirection(id,dir){app['settleDir_'+id]=dir;document.getElementById('dir-plus-'+id).classList.toggle('active',dir==='plus');document.getElementById('dir-minus-'+id).classList.toggle('active',dir==='minus')}
+function backToRankModal(){document.getElementById('settle-modal').classList.remove('show');document.getElementById('rank-modal').classList.add('show')}
+function closeSettlementModal(){document.getElementById('settle-modal').classList.remove('show');document.body.style.overflow=''}
+function confirmSettlement(){
+ let s=app.session;if(!s)return;let round=s.round,now=Date.now(),r=s.rounds.find(x=>x.number===round),rankNames=['','Nhất','Nhì','Ba','Tư'];
+ let momIds=Array.isArray(r?.momPlayers)?r.momPlayers:[],momPoints=Number(s.specialRules?.mom||0),winnerId=Object.keys(app.pendingRanks||{}).find(id=>Number(app.pendingRanks[id])===1);
+ if(momIds.length&&(!momPoints||!Number.isSafeInteger(momPoints)||momPoints<=0)){toast('Hãy thiết lập mức điểm Móm hợp lệ trước khi chốt ván');return}
+ if(winnerId&&momIds.includes(winnerId)){toast('Người đứng Nhất không thể đồng thời bị đánh dấu Móm');return}
+ if(r){r.finishedAt=now;r.rankings=app.pendingRanks||{};r.payouts={...(s.rankAmounts||{})};r.payoutDirections={...(s.rankDirections||{})}}
+ let hasU=(s.transactions||[]).some(t=>t.round===round&&t.type==='special'&&String(t.note||'').includes('Ù'));
+ if(!hasU)for(let p of s.players){let rank=app.pendingRanks?.[p.id]??null;if(!rank||momIds.includes(p.id)||(momIds.length&&p.id===winnerId&&rank===1))continue;let value=Number(s.rankAmounts?.[rank]||0);if(value<=0)continue;let direction=momIds.length?'minus':(s.rankDirections?.[rank]||((rank<=2)?'plus':'minus'));let amount=direction==='plus'?value:-value;s.transactions.unshift({id:uid(),playerId:p.id,amount,round,createdAt:now,note:(direction==='plus'?'Thưởng thứ hạng ':'Phạt thứ hạng ')+rankNames[rank],rank,type:'rank-payout'})}
+ if(!hasU&&momIds.length&&winnerId){
+  momIds.forEach(id=>{s.transactions.unshift({id:uid(),playerId:id,amount:-momPoints,round,createdAt:now,note:'Móm · Bị trừ điểm',type:'mom-payout'})});
+  let rankLossTransfer=s.players.filter(p=>p.id!==winnerId&&!momIds.includes(p.id)).reduce((sum,p)=>{
+   let rank=app.pendingRanks?.[p.id];if(!rank)return sum;
+   let value=Number(s.rankAmounts?.[rank]||0);
+   return sum+(value>0?value:0);
+  },0);
+  let winnerReward=momPoints*momIds.length+rankLossTransfer;
+  s.transactions.unshift({id:uid(),playerId:winnerId,amount:winnerReward,round,createdAt:now,note:'Nhận điểm từ '+momIds.length+' người Móm'+(rankLossTransfer?' và các khoản trừ thứ hạng':''),type:'mom-reward'});
+ }
+ s.players.forEach(p=>{p.markers=[];p.markerEvents={};delete p.momRound});s.round++;s.rounds.unshift({number:s.round,createdAt:now});save();closeSettlementModal();renderHome();renderHistory();renderCloseout();renderStats();toast('Đã tự động tính điểm ván '+round+' và chuyển sang ván '+s.round)
+}
+function renderSetupPlayers(){let stakeInput=document.getElementById('custom-stake');if(stakeInput)stakeInput.value=app.stake;document.querySelectorAll('#stake-options button').forEach(x=>x.classList.toggle('active',Number((x.getAttribute('onclick')||'').match(/setStake\((\d+)/)?.[1])===Number(app.stake)));let target=document.getElementById('setup-players');target.innerHTML=app.setupPlayers.map((name,i)=>`<div class="player-edit"><div class="avatar" style="margin:0;width:36px;height:36px;font-size:19px">${emojis[i%emojis.length]}</div><input class="field" value="${esc(name)}" maxlength="20" aria-label="Tên người chơi ${i+1}" oninput="app.setupPlayers[${i}]=this.value"><button class="remove" onclick="removeSetupPlayer(${i})" ${app.setupPlayers.length<=2?'disabled':''}>×</button></div>`).join('')}
+function addSetupPlayer(){if(app.setupPlayers.length>=8){toast('Tối đa 8 người chơi');return}app.setupPlayers.push('Người chơi '+(app.setupPlayers.length+1));renderSetupPlayers()}
+function removeSetupPlayer(i){if(app.setupPlayers.length<=2){toast('Cần ít nhất 2 người chơi');return}app.setupPlayers.splice(i,1);renderSetupPlayers()}
+function setGame(g){app.setupGame=g;document.getElementById('game-tienlen').classList.toggle('active',g==='Tiến Lên');document.getElementById('game-phom').classList.toggle('active',g==='Phỏm');document.getElementById('rule-field').style.display=g==='Tiến Lên'?'block':'none'}function setRule(r){app.setupRule=r;document.getElementById('rule-nam').classList.toggle('active',r==='Miền Nam');document.getElementById('rule-bac').classList.toggle('active',r==='Miền Bắc')}
+function toggleRule(k){app.setupRules[k]=!app.setupRules[k];document.getElementById('rule-'+k).classList.toggle('on',app.setupRules[k])}
+function setStake(n,b){app.stake=n;document.querySelectorAll('#stake-options button').forEach(x=>x.classList.remove('active'));if(b)b.classList.add('active');let input=document.getElementById('custom-stake');if(input)input.value=n;save()}
+function setCustomStake(value){let n=Number(value);document.querySelectorAll('#stake-options button').forEach(x=>x.classList.remove('active'));if(Number.isSafeInteger(n)&&n>0){app.stake=n;save()}}
+function createSession(){let stakeInput=document.getElementById('custom-stake');if(stakeInput&&stakeInput.value.trim()!==''){let custom=Number(stakeInput.value);if(!Number.isSafeInteger(custom)||custom<=0){toast('Số điểm phải là số nguyên lớn hơn 0');stakeInput.focus();return}app.stake=custom}if(!Number.isSafeInteger(Number(app.stake))||Number(app.stake)<=0){toast('Vui lòng nhập số điểm hợp lệ');return}let names=app.setupPlayers.map(x=>x.trim()).filter(Boolean);if(names.length<2){toast('Cần ít nhất 2 người chơi');return}if(new Set(names.map(x=>x.toLowerCase())).size!==names.length){toast('Tên người chơi không được trùng');return}app.session={id:uid(),game:app.setupGame,rule:app.setupGame==='Tiến Lên'?app.setupRule:'Phỏm',rules:{...app.setupRules},stake:app.stake,rankAmounts:{1:0,2:0,3:0,4:0},rankDirections:{1:'plus',2:'plus',3:'minus',4:'minus'},players:names.map((name,i)=>({id:uid(),name,emoji:emojis[i%emojis.length]})),round:1,rounds:[{number:1,createdAt:Date.now()}],transactions:[],createdAt:Date.now()};save();showPage('home');openPayoutModal();toast('Đã tạo bàn. Hãy thiết lập điểm theo thứ hạng')}
+function setPayoutDirection(rank,dir){let s=app.session;if(!s)return;s.rankDirections=s.rankDirections||{1:'plus',2:'plus',3:'minus',4:'minus'};s.rankDirections[rank]=dir;const plus=document.getElementById('payout-plus-'+rank),minus=document.getElementById('payout-minus-'+rank);if(plus){plus.classList.add('plus');plus.classList.remove('minus');plus.classList.toggle('active',dir==='plus')}if(minus){minus.classList.add('minus');minus.classList.remove('plus');minus.classList.toggle('active',dir==='minus')}let label=document.getElementById('payout-label-'+rank);if(label){label.textContent=dir==='plus'?'Được cộng điểm':'Bị trừ điểm';label.className=dir==='plus'?'positive-text':'negative-text'}}
+function openPayoutModal(){let s=app.session;if(!s)return;let a=s.rankAmounts||{};s.rankDirections=s.rankDirections||{1:'plus',2:'plus',3:'minus',4:'minus'};for(let r=1;r<=4;r++){let el=document.getElementById('payout-rank-'+r);if(el)el.value=Number(a[r])>0?a[r]:'';setPayoutDirection(r,s.rankDirections[r]||((r<=2)?'plus':'minus'))}document.getElementById('payout-modal').classList.add('show');document.body.style.overflow='hidden'}
+function saveRankPayouts(){let s=app.session;if(!s)return;let amounts={};for(let r=1;r<=4;r++){let raw=document.getElementById('payout-rank-'+r).value.trim();let v=raw===''?0:Number(raw);if(!Number.isSafeInteger(v)||v<0){toast('Số điểm thứ hạng '+r+' không hợp lệ');return}amounts[r]=v}if(!amounts[1]&&!amounts[2]&&!amounts[3]&&!amounts[4]){toast('Hãy nhập ít nhất một mức điểm');return}s.rankAmounts=amounts;s.rankDirections=s.rankDirections||{1:'plus',2:'plus',3:'minus',4:'minus'};save();document.getElementById('special-mom-points').value=Number(s.specialRules?.mom||0)||'';document.getElementById('special-u-points').value=Number(s.specialRules?.u||0)||'';document.getElementById('special-chot-points').value=Number(s.specialRules?.chot||0)||'';document.getElementById('payout-modal').classList.remove('show');document.getElementById('special-config-modal').classList.add('show');document.body.style.overflow='hidden'}
+function saveSpecialRules(){let s=app.session;if(!s)return;let values={mom:Number(document.getElementById('special-mom-points').value)||0,u:Number(document.getElementById('special-u-points').value)||0,chot:Number(document.getElementById('special-chot-points').value)||0};for(let [k,v] of Object.entries(values)){if(!Number.isSafeInteger(v)||v<0){toast('Mức điểm phát sinh không hợp lệ');return}}s.specialRules=values;save();document.getElementById('special-config-modal').classList.remove('show');document.body.style.overflow='';renderHome();toast('Đã lưu mức điểm phát sinh và bắt đầu chơi')}
+function selectSpecialAction(type){app.specialAction=app.specialAction===type?null:type;['mom','u','chot'].forEach(k=>document.getElementById('special-'+k+'-btn')?.classList.toggle('active',app.specialAction===k));document.getElementById('special-chot-target-wrap').style.display=app.specialAction==='chot'?'block':'none';if(app.specialAction==='chot'){let id=document.getElementById('adjust-player').value;document.getElementById('special-chot-target').innerHTML=players().filter(p=>p.id!==id).map(p=>`<option value="${p.id}">${esc(p.name)}</option>`).join('')}}
+function addSpecialTx(playerId,amount,round,note,eventId){if(!amount)return;app.session.transactions.unshift({id:uid(),playerId,amount,round,createdAt:Date.now(),note,type:'special',eventId})}
+function playerMarkers(p){return Array.isArray(p.markers)?p.markers:[]}
+function renderPlayerStamps(p){let m=playerMarkers(p);return m.map(k=>`<span class="player-stamp ${k==='u'?'u':k==='chot'?'chot':''}">${k==='mom'?'MÓM':k==='u'?'Ù':'CHỐT'}</span>`).join('')}
+function toggleMarker(p,type){p.markers=playerMarkers(p);p.markers=p.markers.includes(type)?p.markers.filter(x=>x!==type):[...p.markers,type]}
+function applySpecialAction(){
+ let s=app.session,id=document.getElementById('adjust-player').value,p=players().find(x=>x.id===id),round=Number(document.getElementById('adjustment-round').value)||s.round;
+ if(!p||!app.specialAction)return false;
+ let type=app.specialAction,points=Number(s.specialRules?.[type]||0);
+ if(!points){toast('Bạn chưa thiết lập mức điểm '+(type==='mom'?'Móm':type==='u'?'Ù':'Chốt')+' trong cửa sổ thiết lập');return true}
+ p.markers=playerMarkers(p);p.markerEvents=p.markerEvents||{};
+ // Bấm lại cùng dấu sẽ hủy toàn bộ giao dịch phát sinh của lần đánh dấu trước.
+ if(p.markers.includes(type)){
+  let old=p.markerEvents[type];
+  if(old?.eventId)s.transactions=s.transactions.filter(t=>t.eventId!==old.eventId);
+  if(type==='chot'&&old?.targetId){let target=players().find(x=>x.id===old.targetId);if(target){target.markers=playerMarkers(target).filter(k=>k!=='chot');target.markerEvents=target.markerEvents||{};if(target.markerEvents.chot?.eventId===old.eventId)delete target.markerEvents.chot;}}
+  if(type==='mom'&&Array.isArray(old?.replacedRankPayout))old.replacedRankPayout.forEach(t=>s.transactions.unshift(t));
+  p.markers=p.markers.filter(x=>x!==type);delete p.markerEvents[type];
+  save();closeMoneyModal();renderHome();renderHistory();renderCloseout();renderStats();toast('Đã bỏ dấu '+(type==='mom'?'Móm (Cháy)':type==='u'?'Ù':'Chốt')+' và hoàn tác điểm');app.specialAction=null;return true;
+ }
+ let eventId=uid();
+ if(type==='mom'){
+  // Đánh dấu Móm ngay trong ván đang chơi; có thể đánh dấu nhiều người.
+  let currentRound=(s.rounds||[]).find(x=>x.number===round);
+  if(!currentRound||currentRound.finishedAt){toast('Chỉ có thể đánh dấu Móm trước khi chốt ván');return true}
+  currentRound.momPlayers=Array.isArray(currentRound.momPlayers)?currentRound.momPlayers:[];
+  if(currentRound.momPlayers.includes(p.id))currentRound.momPlayers=currentRound.momPlayers.filter(x=>x!==p.id);
+  else currentRound.momPlayers.push(p.id);
+  p.momRound=currentRound.momPlayers.includes(p.id)?round:null;
+  if(!p.momRound)delete p.momRound;
+  save();closeMoneyModal();renderHome();renderHistory();renderCloseout();renderStats();
+  toast(p.momRound?'Đã đánh dấu Móm cho '+p.name:'Đã bỏ dấu Móm của '+p.name);
+  app.specialAction=null;return true;
+ }
+ if(type==='momLegacyDisabled'){
+  // Khi chốt thứ hạng, ứng dụng tự chuyển sang ván mới.
+  // Nếu đang chọn ván mới chưa có thứ hạng, tự lấy ván gần nhất đã chốt.
+  let r=(s.rounds||[]).find(x=>x.number===round);
+  let winnerId=r?.rankings?Object.keys(r.rankings).find(pid=>Number(r.rankings[pid])===1):null;
+  if(!winnerId){
+   const previousRanked=[...(s.rounds||[])].filter(x=>x.rankings&&Object.keys(x.rankings).length).sort((a,b)=>b.number-a.number)[0];
+   if(previousRanked){r=previousRanked;round=previousRanked.number;document.getElementById('adjustment-round').value=String(round);winnerId=Object.keys(r.rankings).find(pid=>Number(r.rankings[pid])===1)||null;}
+  }
+  if(!winnerId){toast('Chưa tìm thấy ván đã chốt thứ hạng để ghi nhận Móm');return true}
+  if(winnerId===p.id){toast('Người đứng Nhất không thể đồng thời nhận dấu Móm');return true}
+  // Người Nhất nhận tiền từ Móm và các khoản trừ thứ hạng của Nhì/Ba/Tư.
+  let replacedRankPayout=s.transactions.filter(t=>t.round===round&&t.type==='rank-payout'&&t.playerId===p.id);
+  s.transactions=s.transactions.filter(t=>!(t.round===round&&t.type==='rank-payout'&&t.playerId===p.id));
+  let otherLosses=s.transactions.filter(t=>t.round===round&&t.type==='rank-payout'&&t.playerId!==winnerId&&t.amount<0).reduce((sum,t)=>sum+Math.abs(t.amount),0);
+  let transfer=points+otherLosses;
+  addSpecialTx(p.id,-points,round,'Móm (Cháy) · Bị trừ',eventId);
+  addSpecialTx(winnerId,transfer,round,'Nhận điểm từ Móm và các khoản trừ thứ hạng',eventId);
+  p.markerEvents[type]={eventId,round,replacedRankPayout};
+ }else if(type==='u'){
+  addSpecialTx(p.id,points,round,'Ù · Được cộng',eventId);
+  let others=players().filter(x=>x.id!==p.id),share=Math.floor(points/others.length),remainder=points-share*others.length;
+  others.forEach((x,i)=>addSpecialTx(x.id,-(share+(i<remainder?1:0)),round,'Bị trừ do Ù của '+p.name,eventId));
+ }else{
+  let targetId=document.getElementById('special-chot-target').value,target=players().find(x=>x.id===targetId);
+  if(!target){toast('Hãy chọn người cho ăn Chốt');return true}
+  addSpecialTx(p.id,points,round,'Ăn Chốt · Được cộng từ '+target.name,eventId);
+  addSpecialTx(target.id,-points,round,'Bị ăn Chốt bởi '+p.name,eventId);
+  target.markers=playerMarkers(target);if(!target.markers.includes('chot'))target.markers.push('chot');target.markerEvents=target.markerEvents||{};target.markerEvents.chot={eventId,round,targetId:p.id,role:'bị ăn'};
+  p.markerEvents[type]={eventId,round,targetId:target.id};
+ }
+ p.markers.push(type);p.markerEvents[type]=p.markerEvents[type]||{eventId,round};
+ save();closeMoneyModal();renderHome();renderHistory();renderCloseout();renderStats();
+ toast('Đã lưu '+(type==='mom'?'Móm (Cháy)':type==='u'?'Ù':'Chốt')+' cho ván '+round);app.specialAction=null;return true;
+}
+function setHistoryMode(m){app.historyMode=m;document.getElementById('hist-tx-tab').classList.toggle('active',m==='tx');document.getElementById('hist-round-tab').classList.toggle('active',m==='round');renderHistory()}
+function renderHistory(){let s=app.session,el=document.getElementById('history-list');if(!s){el.innerHTML='<div class="empty">Chưa có dữ liệu. Hãy tạo bàn mới để bắt đầu.</div>';document.getElementById('history-count').textContent='0 giao dịch';return}document.getElementById('history-count').textContent=s.transactions.length+' giao dịch';let rounds=[...(s.rounds||[])].sort((a,b)=>b.number-a.number);if(!rounds.length){el.innerHTML='<div class="empty">Chưa có lịch sử ván chơi.</div>';return}el.innerHTML='<div style="font-size:13px;font-weight:850;color:#087e69;margin:0 0 10px">Bàn 1 · Toàn bộ lịch sử</div>'+rounds.map(r=>{let tx=s.transactions.filter(t=>t.round===r.number).sort((a,b)=>a.createdAt-b.createdAt);let ranks=r.rankings||{};let rankNames=['','Nhất','Nhì','Ba','Tư'];let rankText=s.players.filter(p=>ranks[p.id]!==undefined&&ranks[p.id]!==null).sort((a,b)=>ranks[a.id]-ranks[b.id]).map(p=>rankNames[ranks[p.id]]+': '+esc(p.name)).join(' · ');let txHtml=tx.length?tx.map(t=>{let p=s.players.find(x=>x.id===t.playerId)||{name:'Người chơi',emoji:'🙂'};let label=t.rank?` · ${rankNames[t.rank]}`:'';let eventTag=t.note?.includes('Ù')?' <span class="round-tag">Ù</span>':t.note?.includes('Chốt')?' <span class="round-tag">CHỐT</span>':t.note?.includes('Móm')?' <span class="round-tag">MÓM</span>':'';return `<div class="tx"><div class="tx-main"><div class="tx-title">${esc(p.name)}${label}${eventTag}</div><div class="tx-sub">${esc(t.note|| (t.amount>0?'Cộng điểm':'Trừ điểm'))} · ${dateText(t.createdAt)}</div></div><div class="tx-amount ${t.amount>0?'positive-text':'negative-text'}">${money(t.amount)}</div></div>`}).join(''):'<div class="tx-sub" style="padding:9px 0 3px">Chưa có giao dịch cộng/trừ trong ván này.</div>';return `<div class="history-round"><div class="history-round-head"><span class="history-round-title">Ván ${r.number}</span><span class="round-tag">${tx.length} giao dịch</span></div><div class="tx-sub">${dateText(r.finishedAt||r.createdAt)} ${r.finishedAt?'· Đã kết thúc':'· Chưa kết thúc'}</div>${rankText?`<div class="history-rankline">${rankText}</div>`:''}${txHtml}</div>`}).join('')}
+function renderCloseout(){
+ let s=app.session;
+ if(!s){document.getElementById('closeout-rounds').textContent='0';document.getElementById('closeout-scoreboard').innerHTML='<div class="empty">Chưa có dữ liệu. Hãy tạo bàn mới để bắt đầu.</div>';document.getElementById('closeout-ledger').innerHTML='<div class="empty">Chưa có lịch sử cộng / trừ.</div>';return}
+ let rounds=[...(s.rounds||[])].sort((a,b)=>b.number-a.number),finished=rounds.filter(r=>r.finishedAt),txs=s.transactions||[];
+ document.getElementById('closeout-rounds').textContent=finished.length;
+ // Bảng điểm gọn: chỉ tên người chơi và tổng điểm ròng qua tất cả các ván.
+ document.getElementById('closeout-scoreboard').innerHTML=s.players.map(p=>{let net=txs.filter(t=>t.playerId===p.id).reduce((sum,t)=>sum+Number(t.amount||0),0);return '<div class="score-row"><div class="score-name">'+(p.emoji||'🙂')+' '+esc(p.name)+'</div><div class="score-value '+(net>0?'positive-text':net<0?'negative-text':'neutral-text')+'">'+money(net)+'</div></div>'}).join('')||'<div class="empty">Chưa có người chơi.</div>';
+ let rankNames=['','Nhất','Nhì','Ba','Tư'];
+ let ledger=rounds.filter(r=>txs.some(t=>t.round===r.number));
+ document.getElementById('closeout-ledger').innerHTML=ledger.length?ledger.map(r=>{
+  let ranks=r.rankings||{};
+  let rankNames=['','Nhất','Nhì','Ba','Tư'];
+  // Mỗi ván chỉ hiển thị tối đa 4 dòng theo thứ hạng. Gộp điểm thứ hạng,
+  // Móm, Ù và Chốt của cùng một người vào chung một dòng.
+  let rankedPlayers=s.players
+   .filter(p=>ranks[p.id]!==undefined&&ranks[p.id]!==null)
+   .sort((a,b)=>Number(ranks[a.id])-Number(ranks[b.id]));
+  let list=txs.filter(t=>t.round===r.number);
+  let entries=rankedPlayers.map(p=>{
+   let rank=Number(ranks[p.id])||0;
+   let playerTx=list.filter(t=>t.playerId===p.id);
+   let amount=playerTx.reduce((sum,t)=>sum+Number(t.amount||0),0);
+   let reasons=[];
+   playerTx.forEach(t=>{
+    let note=String(t.note||'');
+    if(t.type==='mom-payout'||t.type==='mom-reward'||/Móm/i.test(note)){
+     if(!reasons.includes('(Móm)'))reasons.push('(Móm)');
+    }else if(t.type==='special'&&/^Ù\s*[·-]\s*Được cộng/i.test(note)){
+     // Chỉ người thực sự được đánh dấu Ù mới hiện nhãn Ù.
+     // Những người bị trừ do Ù của người khác không hiện nhãn này.
+     if(!reasons.includes('(Ù)'))reasons.push('(Ù)');
+    }else if(/Ăn Chốt/i.test(note)){
+     if(!reasons.includes('(Ăn chốt)'))reasons.push('(Ăn chốt)');
+    }else if(/Bị ăn Chốt/i.test(note)){
+     if(!reasons.includes('(Bị chốt)'))reasons.push('(Bị chốt)');
+    }
+   });
+   let signed=(amount>0?'+':amount<0?'−':'')+fmt(Math.abs(amount));
+   return '<div class="closeout-ledger-line"><div class="closeout-ledger-description">'+rankNames[rank]+' ('+esc(p.name)+')'+(reasons.length?' '+reasons.map(esc).join(' '):'')+'</div><div class="closeout-ledger-amount '+(amount>0?'positive-text':amount<0?'negative-text':'neutral-text')+'">'+signed+'</div></div>';
+  }).join('');
+  return '<div class="history-round"><div class="history-round-head"><span class="history-round-title">Ván '+r.number+'</span></div>'+entries+'</div>';
+ }).join(''):'<div class="empty">Chưa có lịch sử cộng / trừ.</div>';
+}
+function renderStats(){
+ let s=app.session;document.getElementById('stat-rounds').textContent=s?(s.rounds||[]).filter(r=>r.finishedAt).length:0;document.getElementById('stat-txs').textContent=s?s.transactions.length:0;
+ const cards=document.getElementById('stats-player-cards'),table=document.getElementById('stats-table');if(!s){cards.innerHTML='<div class="empty" style="grid-column:1/-1">Chưa có dữ liệu thống kê.</div>';table.innerHTML='';return}
+ cards.innerHTML=s.players.map(p=>{let b=balance(p.id);return `<div class="stats-player-card"><div class="stats-avatar">${p.emoji||'🙂'}</div><div class="stats-player-name">${esc(p.name)}</div><div class="stats-player-total ${b>0?'positive-text':b<0?'negative-text':'neutral-text'}">${money(b)}</div></div>`}).join('');
+ let rounds=[...(s.rounds||[])].sort((a,b)=>a.number-b.number);if(!rounds.length){table.innerHTML='<tbody><tr><td class="score-zero">Chưa có ván nào</td></tr></tbody>';return}
+ let head='<thead><tr><th>Ván</th>'+s.players.map(p=>`<th>${esc(p.name)}</th>`).join('')+'</tr></thead>';
+ let body='<tbody>'+rounds.map(r=>'<tr><td>'+r.number+'</td>'+s.players.map(p=>{let val=s.transactions.filter(t=>t.round===r.number&&t.playerId===p.id).reduce((a,t)=>a+Number(t.amount||0),0);return `<td class="${val>0?'score-positive':val<0?'score-negative':'score-zero'}">${val>0?'+':val<0?'-':''}${fmt(val).replace(' điểm','')}</td>`}).join('')+'</tr>').join('')+'</tbody>';
+ let foot='<tfoot><tr><th>Tổng</th>'+s.players.map(p=>{let val=balance(p.id);return `<td class="${val>0?'score-positive':val<0?'score-negative':'score-zero'}">${val>0?'+':val<0?'-':''}${fmt(val).replace(' điểm','')}</td>`}).join('')+'</tr></tfoot>';table.innerHTML=head+body+foot;
+}
+function setTheme(mode){app.theme=mode==='dark'?'dark':'light';document.body.classList.toggle('dark',app.theme==='dark');try{localStorage.setItem('sobai_theme',app.theme)}catch(e){}document.getElementById('theme-light-btn')?.classList.toggle('active',app.theme==='light');document.getElementById('theme-dark-btn')?.classList.toggle('active',app.theme==='dark');save()}
+function renderSettings(){let s=app.session;document.getElementById('settings-session').textContent=s?`${s.game} · ${s.players.map(p=>p.name).join(', ')} · Ván ${s.round}`:'Chưa tạo bàn chơi';document.getElementById('theme-light-btn')?.classList.toggle('active',(app.theme||'light')==='light');document.getElementById('theme-dark-btn')?.classList.toggle('active',app.theme==='dark')}
+function exportBackup(){let data=localStorage.getItem(KEY);if(!data){toast('Không có dữ liệu để sao lưu');return}let blob=new Blob([data],{type:'application/json'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='SoBai-sao-luu-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(url);toast('Đã tạo file sao lưu')}
+function importBackup(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let d=JSON.parse(r.result);if(!d||typeof d!=='object'||!('session'in d))throw Error();localStorage.setItem(KEY,JSON.stringify(d));load();showPage('home');toast('Khôi phục dữ liệu thành công')}catch(err){toast('File sao lưu không hợp lệ')}e.target.value=''};r.readAsText(f)}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,8)}function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+load();try{app.theme=localStorage.getItem('sobai_theme')||app.theme||'light'}catch(e){app.theme=app.theme||'light'}document.body.classList.toggle('dark',app.theme==='dark');renderHome();
+if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
+
+<style>
+/* Chốt ván tối giản: chỉ số ván, tổng điểm ròng và nhật ký từng ván */
+.closeout-round-count{margin-bottom:18px;display:flex;align-items:center;justify-content:space-between;padding:13px 16px}
+.closeout-round-count .big-number{font-size:23px;margin:0}
+.score-row{grid-template-columns:minmax(0,1fr) auto;align-items:center}
+.score-name{font-size:14px;font-weight:800}
+.closeout-ledger-line{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid #edf0f3}
+.closeout-ledger-line:first-child{border-top:0}
+.closeout-ledger-description{font-size:14px;font-weight:750;color:var(--ink)}
+.closeout-ledger-amount{font-size:16px;font-weight:900;white-space:nowrap}
+</style>
